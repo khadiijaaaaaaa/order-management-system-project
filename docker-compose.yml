@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  product-service:
+    build: ./product-service       # Indique où se trouve le Dockerfile
+    container_name: product-service # Le nom du conteneur (plus besoin de --name)
+    ports:
+      - "8080:8080"                # Mappage des ports (Hôte:Conteneur)
+
+  order-service:
+    build: ./order-service         # Indique où se trouve le Dockerfile
+    container_name: order-service
+    ports:
+      - "8081:8081"
+    environment:
+      # C'est ici qu'on configure l'URL dynamique !
+      # Notez l'utilisation du nom du service "product-service" et non "localhost"
+      PRODUCT_SERVICE_URL: http://product-service:8080/products/
+    depends_on:
+      - product-service            # Assure que product-service démarre avant
